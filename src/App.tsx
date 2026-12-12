@@ -4,7 +4,6 @@ import {
   ArrowRight,
   CheckCircle2,
   ChefHat,
-  Clock3,
   Menu,
   ShoppingBag,
   Sparkles,
