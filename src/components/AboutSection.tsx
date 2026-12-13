@@ -75,7 +75,7 @@ function AboutSection() {
 
           {/* Brand values */}
           <div className="mt-9 border-t border-orange-200">
-            {values.map((value, index) => {
+            {values.map((value) => {
               const Icon = value.icon;
 
               return (
