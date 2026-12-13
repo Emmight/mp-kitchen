@@ -1,81 +1,98 @@
-import { Heart, Utensils, Sparkles } from "lucide-react";
+
+import { Heart, Utensils, CookingPot } from "lucide-react";
 
 const values = [
   {
-    icon: Heart,
-    title: "Made with care",
+    icon: CookingPot,
+    title: "Food worth looking forward to",
     description:
-      "We believe good food starts with attention and care in every preparation.",
+      "A selection of familiar meals and traditional Nigerian favourites.",
   },
   {
     icon: Utensils,
-    title: "Rich food culture",
+    title: "Flavours we know and love",
     description:
-      "Celebrating the variety and familiar flavours of Nigerian cuisine.",
+      "From hearty soups to satisfying rice dishes, there's plenty to explore.",
   },
   {
-    icon: Sparkles,
-    title: "A satisfying experience",
+    icon: Heart,
+    title: "A place for good food",
     description:
-      "Bringing together delicious meals and an enjoyable food experience.",
+      "Bringing together meals that make everyday dining enjoyable.",
   },
 ];
 
 function AboutSection() {
   return (
-    <section id="about" className="overflow-hidden bg-orange-50 px-5 py-24 lg:px-8">
-      <div className="mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-2">
+    <section
+      id="about"
+      className="scroll-mt-20 bg-[#fff8f1] px-5 py-20 sm:px-6 md:py-24 lg:px-8"
+    >
+      <div className="mx-auto grid max-w-7xl items-center gap-14 md:grid-cols-2 md:gap-16">
+        {/* Image */}
         <div className="relative">
-          <img
-            src="https://images.unsplash.com/photo-1547592180-85f173990554?w=1000&q=85"
-            alt="A freshly prepared meal"
-            className="aspect-[5/4] w-full rounded-[2rem] object-cover shadow-xl"
-            loading="lazy"
-          />
+          <div className="overflow-hidden rounded-2xl bg-orange-100">
+            <img
+              src="/foods/restaurantstew2.jpg"
+              alt="Traditional Nigerian food served with egusi soup"
+              loading="lazy"
+              className="aspect-[5/4] w-full object-cover transition-transform duration-700 hover:scale-[1.03]"
+            />
+          </div>
 
-          <div className="absolute -bottom-5 -right-3 rounded-2xl bg-white p-5 shadow-xl sm:-right-6">
-            <p className="text-2xl font-extrabold text-orange-600">MP</p>
-            <p className="text-xs font-semibold text-gray-500">
-              Kitchen
+          <div className="absolute -bottom-5 right-4 border border-gray-100 bg-white px-6 py-4 shadow-lg sm:-right-5">
+            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">
+              Good food
+            </p>
+            <p className="heading-font mt-1 text-xl font-bold text-gray-900">
+              The MP Meal way.
             </p>
           </div>
         </div>
 
-        <div>
-          <p className="font-bold uppercase tracking-[0.2em] text-orange-600">
-            About us
+        {/* About content */}
+        <div className="pt-3 md:pt-0">
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-700">
+            A little about us
           </p>
 
-          <h2 className="heading-font mt-4 text-4xl font-bold leading-tight text-gray-900 md:text-5xl">
-            Good food brings people together.
+          <h2 className="heading-font mt-4 max-w-xl text-4xl font-bold leading-[1.15] tracking-tight text-gray-950 sm:text-5xl">
+            Familiar flavours, meals to enjoy.
           </h2>
 
-          <p className="mt-6 leading-8 text-gray-600">
-            At MP Kitchen, food is at the heart of the experience.
-            Discover a variety of meals inspired by the rich flavours
-            of Nigerian cuisine.
+          <p className="mt-6 text-base leading-8 text-gray-600">
+            Good food has a way of bringing people together.
+            At MP Meal, you can explore a variety of meals
+            inspired by the flavours and food traditions we know
+            and love.
           </p>
 
-          <p className="mt-4 leading-8 text-gray-600">
-            From satisfying everyday meals to delicious sides and
-            proteins, there's something to explore.
+          <p className="mt-4 text-base leading-8 text-gray-600">
+            Whether you're in the mood for rice, traditional soups,
+            swallow or something on the side, there's a meal
+            waiting to catch your attention.
           </p>
 
-          <div className="mt-8 grid gap-6">
-            {values.map((value) => {
+          {/* Brand values */}
+          <div className="mt-9 border-t border-orange-200">
+            {values.map((value, index) => {
               const Icon = value.icon;
 
               return (
-                <div key={value.title} className="flex gap-4">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-orange-600 shadow-sm">
-                    <Icon size={23} />
+                <div
+                  key={value.title}
+                  className="flex gap-4 border-b border-orange-200 py-5"
+                >
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg bg-white text-orange-700">
+                    <Icon size={21} strokeWidth={1.8} />
                   </div>
 
                   <div>
-                    <h3 className="font-bold text-gray-900">
+                    <h3 className="text-sm font-bold text-gray-900">
                       {value.title}
                     </h3>
-                    <p className="mt-1 text-sm leading-6 text-gray-500">
+
+                    <p className="mt-1 max-w-md text-sm leading-6 text-gray-600">
                       {value.description}
                     </p>
                   </div>

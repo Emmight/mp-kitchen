@@ -2,11 +2,9 @@
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
-  CheckCircle2,
-  ChefHat,
+  ArrowUp,
   Menu,
   ShoppingBag,
-  Sparkles,
   Utensils,
   X,
 } from "lucide-react";
@@ -31,10 +29,33 @@ function App() {
 
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [showScrollTop, setShowScrollTop] = useState(false);
 
+  // Persist cart between visits.
   useEffect(() => {
-    localStorage.setItem("mp-kitchen-cart", JSON.stringify(cart));
+    try {
+      localStorage.setItem("mp-kitchen-cart", JSON.stringify(cart));
+    } catch {
+      // Cart remains usable if browser storage is unavailable.
+    }
   }, [cart]);
+
+  // Show the scroll-to-top button after the visitor scrolls down.
+  useEffect(() => {
+    const handleScroll = () => {
+      setShowScrollTop(window.scrollY > 450);
+    };
+
+    handleScroll();
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+    };
+  }, []);
 
   const addToCart = (item: FoodItem) => {
     setCart((currentCart) => {
@@ -77,109 +98,117 @@ function App() {
     0
   );
 
-  const closeMobileMenu = () => setIsMobileMenuOpen(false);
+  const closeMobileMenu = () => {
+    setIsMobileMenuOpen(false);
+  };
+
+  const scrollToTop = () => {
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth",
+    });
+  };
+
+  const navigationLinks = [
+    { label: "Home", href: "#home" },
+    { label: "Our Menu", href: "#menu" },
+    { label: "About Us", href: "#about" },
+    { label: "Why Choose Us", href: "#why-us" },
+    { label: "Contact", href: "#contact" },
+  ];
 
   return (
-    <main className="relative min-h-screen bg-white">
+    <main className="relative min-h-screen bg-white text-gray-900">
       {/* HEADER */}
-      <header className="sticky top-0 z-50 border-b border-orange-100/80 bg-white/95 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-3 py-3 sm:px-5 sm:py-4 lg:px-8">
+      <header className="sticky top-0 z-50 w-full border-b border-gray-100 bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
           {/* Brand */}
-    <a
-  href="#home"
-  onClick={closeMobileMenu}
-  className="group flex min-w-0 items-center gap-1.5"
->
-  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-orange-500 text-white shadow-md shadow-orange-200 sm:h-10 sm:w-10">
-    <Utensils size={17} />
-  </span>
+          <a
+            href="#home"
+            onClick={closeMobileMenu}
+            aria-label="MP Meal home"
+            className="flex shrink-0 items-center gap-2.5"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-600 text-white sm:h-10 sm:w-10">
+              <Utensils size={19} strokeWidth={2} />
+            </span>
 
-  <span className="truncate text-lg font-extrabold tracking-tight text-gray-950 sm:text-2xl">
-    MP<span className="text-orange-600">Kitchen.</span>
-  </span>
-</a>
+            <span className="text-xl font-extrabold tracking-tight text-gray-950 sm:text-2xl">
+              MP <span className="text-orange-600">Meal</span>
+            </span>
+          </a>
 
           {/* Desktop navigation */}
-          <nav className="hidden items-center gap-8 text-sm font-semibold md:flex">
-            <a
-              href="#home"
-              className="text-orange-600 transition hover:text-orange-700"
-            >
-              Home
-            </a>
-
-            <a
-              href="#menu"
-              className="text-gray-600 transition hover:text-orange-600"
-            >
-              Our Menu
-            </a>
-
-            <a
-              href="#about"
-              className="text-gray-600 transition hover:text-orange-600"
-            >
-              About Us
-            </a>
-
-            <a
-              href="#why-us"
-              className="text-gray-600 transition hover:text-orange-600"
-            >
-              Why Us
-            </a>
-
-            <a
-              href="#contact"
-              className="text-gray-600 transition hover:text-orange-600"
-            >
-              Contact
-            </a>
+          <nav
+            aria-label="Main navigation"
+            className="hidden items-center gap-7 lg:flex"
+          >
+            {navigationLinks.map((link, index) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className={`text-sm font-medium transition-colors duration-200 hover:text-orange-600 ${
+                  index === 0
+                    ? "text-orange-600"
+                    : "text-gray-600"
+                }`}
+              >
+                {link.label}
+              </a>
+            ))}
           </nav>
 
           {/* Header actions */}
-       <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-  <button
-    type="button"
-    onClick={() => setIsCartOpen(true)}
-    className="inline-flex items-center gap-1.5 rounded-full bg-orange-500 px-3 py-2.5 text-sm font-bold text-white shadow-md shadow-orange-100 transition hover:bg-orange-600 sm:gap-2 sm:px-5 sm:py-3"
-  >
-    <ShoppingBag size={16} />
-    <span className="hidden xs:inline sm:inline">Order</span>
+          <div className="flex shrink-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setIsCartOpen(true)}
+              aria-label={`Open order, ${cartCount} items`}
+              className="inline-flex items-center gap-2 rounded-full bg-orange-600 px-3.5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-orange-700 sm:px-5"
+            >
+              <ShoppingBag size={17} />
 
-    <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs">
-      {cartCount}
-    </span>
-  </button>
+              <span className="hidden sm:inline">My Order</span>
 
-  <button
-    type="button"
-    aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
-    aria-expanded={isMobileMenuOpen}
-    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-    className="shrink-0 rounded-lg border border-orange-100 p-2 text-gray-800 transition hover:bg-orange-50 md:hidden"
-  >
-    {isMobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-  </button>
-</div>
+              <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white/20 px-1.5 text-xs">
+                {cartCount}
+              </span>
+            </button>
+
+            {/* Mobile menu button */}
+            <button
+              type="button"
+              aria-label={
+                isMobileMenuOpen ? "Close menu" : "Open menu"
+              }
+              aria-expanded={isMobileMenuOpen}
+              onClick={() =>
+                setIsMobileMenuOpen(!isMobileMenuOpen)
+              }
+              className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 text-gray-800 transition hover:bg-gray-50 lg:hidden"
+            >
+              {isMobileMenuOpen ? (
+                <X size={20} />
+              ) : (
+                <Menu size={20} />
+              )}
+            </button>
+          </div>
         </div>
 
         {/* Mobile navigation */}
         {isMobileMenuOpen && (
-          <nav className="border-t border-orange-100 bg-white px-5 py-5 shadow-xl md:hidden">
-            <div className="flex flex-col gap-1 text-sm font-semibold">
-              {[
-                { label: "Home", href: "#home" },
-                { label: "Our Menu", href: "#menu" },
-                { label: "About Us", href: "#about" },
-                { label: "Why Us", href: "#why-us" },
-                { label: "Contact", href: "#contact" },
-              ].map((link) => (
+          <nav
+            aria-label="Mobile navigation"
+            className="border-t border-gray-100 bg-white px-4 py-4 shadow-lg lg:hidden sm:px-6"
+          >
+            <div className="mx-auto flex max-w-7xl flex-col gap-1">
+              {navigationLinks.map((link) => (
                 <a
                   key={link.href}
                   href={link.href}
                   onClick={closeMobileMenu}
-                  className="rounded-xl px-4 py-3 text-gray-700 transition hover:bg-orange-50 hover:text-orange-600"
+                  className="rounded-lg px-4 py-3 text-sm font-medium text-gray-700 transition hover:bg-orange-50 hover:text-orange-700"
                 >
                   {link.label}
                 </a>
@@ -189,227 +218,192 @@ function App() {
         )}
       </header>
 
-      {/* HERO SECTION */}
+      {/* HERO */}
       <section
         id="home"
-        className="relative isolate overflow-hidden bg-[#fff7ed]"
+        className="relative scroll-mt-20 overflow-hidden bg-[#fff8f1]"
       >
-        {/* Background decoration */}
-        <div className="pointer-events-none absolute -right-40 -top-40 h-[500px] w-[500px] rounded-full border-[70px] border-orange-100/50" />
+        <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 py-16 sm:px-6 md:grid-cols-2 md:gap-10 md:py-24 lg:px-8 lg:py-28">
+          {/* Hero text */}
+          <div className="max-w-xl">
+            <p className="mb-6 text-xs font-bold uppercase tracking-[0.2em] text-orange-700">
+              Welcome to MP Meal
+            </p>
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-14 px-5 py-16 md:grid-cols-2 md:gap-10 md:py-24 lg:px-8 lg:py-28">
-          {/* Hero content */}
-          <div className="relative z-10">
-            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2.5 shadow-sm">
-              <Sparkles size={16} className="text-orange-500" />
-
-              <span className="text-xs font-bold uppercase tracking-[0.12em] text-orange-700">
-                Welcome to MP Kitchen
+            <h1 className="heading-font text-5xl font-bold leading-[1.12] tracking-tight text-gray-950 sm:text-6xl lg:text-7xl">
+              Good food,
+              <span className="mt-1 block text-orange-600">
+                good moments.
               </span>
-            </div>
-
-            <h1 className="heading-font max-w-2xl text-5xl font-extrabold leading-[1.12] tracking-tight text-gray-950 sm:text-6xl lg:text-7xl">
-              Your cravings.
-              <span className="mt-2 block text-orange-600">
-                Our kind of
-              </span>
-              <span className="block">delicious.</span>
             </h1>
 
             <p className="mt-7 max-w-lg text-base leading-8 text-gray-600 sm:text-lg">
-              From satisfying rice dishes to flavour-packed soups and
-              irresistible sides, discover meals that bring the joy
-              of good Nigerian food closer to you.
+              From satisfying rice dishes to traditional soups
+              and delicious sides, find something you'll love
+              on the MP Meal menu.
             </p>
 
-            {/* Hero buttons */}
-            <div className="mt-9 flex flex-wrap gap-4">
+            <div className="mt-9 flex flex-wrap items-center gap-4">
               <a
                 href="#menu"
-                className="group inline-flex items-center gap-3 rounded-full bg-orange-500 px-7 py-4 font-bold text-white shadow-xl shadow-orange-200 transition duration-300 hover:-translate-y-1 hover:bg-orange-600 hover:shadow-orange-300"
+                className="group inline-flex items-center gap-3 rounded-full bg-orange-600 px-7 py-4 text-sm font-semibold text-white transition-colors hover:bg-orange-700"
               >
-                Explore Our Menu
+                View Our Menu
 
                 <ArrowRight
-                  size={19}
-                  className="transition group-hover:translate-x-1"
+                  size={18}
+                  className="transition-transform duration-200 group-hover:translate-x-1"
                 />
               </a>
 
               <a
                 href="#about"
-                className="inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white px-7 py-4 font-bold text-gray-800 transition hover:border-orange-400 hover:bg-orange-50"
+                className="inline-flex items-center rounded-full border border-gray-300 bg-white px-7 py-4 text-sm font-semibold text-gray-800 transition-colors hover:border-orange-400 hover:text-orange-700"
               >
-                Our Story
+                About Us
               </a>
             </div>
 
-            {/* Trust / experience highlights */}
-            <div className="mt-12 flex flex-wrap gap-x-7 gap-y-4 border-t border-orange-200/80 pt-7">
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-orange-600 shadow-sm">
-                  <ChefHat size={18} />
-                </span>
+            <div className="mt-12 border-t border-orange-200 pt-6">
+              <p className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">
+                Something for every craving
+              </p>
 
-                <span className="text-sm font-semibold text-gray-700">
-                  Food with character
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2.5">
-                <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white text-orange-600 shadow-sm">
-                  <Utensils size={18} />
-                </span>
-
-                <span className="text-sm font-semibold text-gray-700">
-                  Delicious variety
-                </span>
-              </div>
+              <p className="mt-3 text-sm font-medium text-gray-700">
+                Rice dishes <span className="mx-2 text-orange-500">/</span>
+                Traditional soups <span className="mx-2 text-orange-500">/</span>
+                Swallow <span className="mx-2 text-orange-500">/</span>
+                More
+              </p>
             </div>
           </div>
 
-          {/* Hero image */}
-          <div className="relative mx-auto w-full max-w-xl">
-            {/* Decorative glow */}
-            <div className="absolute -inset-5 rounded-[3rem] bg-orange-300/40 blur-3xl" />
-
-            {/* Image container */}
-            <div className="relative rotate-1 overflow-hidden rounded-[2rem] border-[7px] border-white shadow-2xl shadow-orange-200/70 transition duration-500 hover:rotate-0">
+          {/* Hero photograph */}
+          <div className="relative mx-auto w-full max-w-xl md:pl-5">
+            <div className="overflow-hidden rounded-2xl bg-orange-100 shadow-xl shadow-orange-900/10">
               <img
-                src="https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=1200&q=90"
-                alt="A delicious rice meal"
+                src="/foods/restaurantstew.jpg"
+                alt="A Nigerian meal from MP Meal"
                 fetchPriority="high"
-                className="aspect-[4/4.2] w-full object-cover"
+                className="aspect-[4/4.1] w-full object-cover transition-transform duration-700 hover:scale-[1.025]"
               />
-
-              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/5" />
-
-              <div className="absolute bottom-0 left-0 right-0 p-7 sm:p-9">
-                <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-3 py-2 text-xs font-bold text-white backdrop-blur-md">
-                  <Sparkles size={14} />
-                  A little taste of happiness
-                </span>
-
-                <h2 className="heading-font mt-4 max-w-sm text-3xl font-bold leading-tight text-white sm:text-4xl">
-                  Good food makes everything better.
-                </h2>
-              </div>
             </div>
 
-            {/* Floating feature card */}
-            <div className="absolute -left-3 top-10 flex items-center gap-3 rounded-2xl border border-orange-100 bg-white p-4 shadow-xl sm:-left-8">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
-                <HeartIcon />
-              </span>
+            <div className="absolute -bottom-5 left-5 rounded-xl border border-gray-100 bg-white px-5 py-4 shadow-lg sm:left-0">
+              <p className="text-xs font-medium text-gray-500">
+                At the table
+              </p>
 
-              <div>
-                <p className="text-xs font-medium text-gray-500">
-                  Made for food lovers
-                </p>
-                <p className="mt-1 text-sm font-extrabold text-gray-900">
-                  Taste the joy
-                </p>
-              </div>
-            </div>
-
-            {/* Bottom floating card */}
-            <div className="absolute -bottom-5 -right-2 flex items-center gap-3 rounded-2xl bg-white p-4 shadow-xl sm:-right-6">
-              <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-500 text-white">
-                <CheckCircle2 size={22} />
-              </span>
-
-              <div>
-                <p className="text-xs font-medium text-gray-500">
-                  Your next meal
-                </p>
-                <p className="mt-1 text-sm font-extrabold text-gray-900">
-                  Starts right here.
-                </p>
-              </div>
+              <p className="heading-font mt-1 text-xl font-bold text-gray-900">
+                Your next favourite meal.
+              </p>
             </div>
           </div>
         </div>
-
-        {/* Bottom transition */}
-        <div className="h-2 bg-gradient-to-r from-orange-200 via-orange-500 to-orange-200" />
       </section>
 
-      {/* MAIN CONTENT */}
-      <MenuSection onAdd={addToCart} />
+      {/* MENU */}
+      <div id="menu" className="scroll-mt-24">
+        <MenuSection onAdd={addToCart} />
+      </div>
 
+      {/* ABOUT */}
       <AboutSection />
 
+      {/* WHY CHOOSE US */}
       <WhyChooseUs />
 
+      {/* GALLERY */}
       <GallerySection />
 
       {/* FOOTER */}
       <footer
         id="contact"
-        className="relative overflow-hidden bg-gray-950 px-5 py-14 text-white"
+        className="scroll-mt-20 bg-[#171717] px-5 py-14 text-white sm:px-6 lg:px-8"
       >
         <div className="mx-auto max-w-7xl">
-          <div className="grid gap-10 border-b border-white/10 pb-10 md:grid-cols-2">
+          <div className="grid gap-12 border-b border-white/10 pb-10 md:grid-cols-2">
+            {/* Brand information */}
             <div>
               <a
                 href="#home"
-                className="inline-block text-3xl font-extrabold tracking-tight"
+                className="inline-flex items-center gap-2.5"
               >
-                MP<span className="text-orange-500">Kitchen.</span>
+                <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-orange-600 text-white">
+                  <Utensils size={18} />
+                </span>
+
+                <span className="text-2xl font-extrabold tracking-tight">
+                  MP <span className="text-orange-500">Meal</span>
+                </span>
               </a>
 
-              <p className="mt-4 max-w-sm text-sm leading-7 text-gray-400">
-                Celebrating good food, familiar flavours and the
-                joy of discovering your next favourite meal.
+              <p className="mt-5 max-w-sm text-sm leading-7 text-gray-400">
+                Explore our menu and discover a selection of
+                Nigerian meals, traditional favourites and
+                satisfying combinations.
               </p>
 
               <a
                 href="#menu"
-                className="mt-6 inline-flex items-center gap-2 font-semibold text-orange-400 transition hover:text-orange-300"
+                className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-orange-400 transition-colors hover:text-orange-300"
               >
-                Explore our menu
-                <ArrowRight size={17} />
+                Browse the menu
+                <ArrowRight size={16} />
               </a>
             </div>
 
-            <div className="md:ml-auto">
-              <h3 className="text-lg font-bold">Explore MP Kitchen</h3>
+            {/* Footer navigation */}
+            <div className="md:ml-auto md:w-64">
+              <h3 className="text-sm font-bold uppercase tracking-[0.15em] text-white">
+                Explore
+              </h3>
 
-              <div className="mt-5 grid grid-cols-2 gap-4 text-sm text-gray-400">
-                <a href="#home" className="transition hover:text-orange-400">
-                  Home
-                </a>
-
-                <a href="#menu" className="transition hover:text-orange-400">
-                  Our Menu
-                </a>
-
-                <a href="#about" className="transition hover:text-orange-400">
-                  About Us
-                </a>
-
-                <a href="#why-us" className="transition hover:text-orange-400">
-                  Why Choose Us
-                </a>
-
-                <a href="#contact" className="transition hover:text-orange-400">
-                  Contact
-                </a>
+              <div className="mt-5 grid grid-cols-2 gap-x-8 gap-y-4">
+                {navigationLinks.map((link) => (
+                  <a
+                    key={link.href}
+                    href={link.href}
+                    className="text-sm text-gray-400 transition-colors hover:text-orange-400"
+                  >
+                    {link.label}
+                  </a>
+                ))}
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col items-center justify-between gap-4 pt-7 text-center sm:flex-row sm:text-left">
-            <p className="text-xs text-gray-500">
-              © {new Date().getFullYear()} MP Kitchen. All rights reserved.
+          {/* Copyright */}
+          <div className="flex flex-col gap-3 pt-7 text-xs text-gray-500 sm:flex-row sm:items-center sm:justify-between">
+            <p>
+              © {new Date().getFullYear()} MP Meal. All rights reserved.
             </p>
 
-            <p className="text-xs text-gray-500">
-              Good food. Good mood. Every time.
-            </p>
+            <a
+              href="#home"
+              className="transition-colors hover:text-orange-400"
+            >
+              Back to home
+            </a>
           </div>
         </div>
       </footer>
+
+      {/* SCROLL TO TOP */}
+      <button
+        type="button"
+        onClick={scrollToTop}
+        aria-label="Scroll to top"
+        aria-hidden={!showScrollTop}
+        tabIndex={showScrollTop ? 0 : -1}
+        className={`fixed bottom-6 right-5 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-orange-600 text-white shadow-lg shadow-gray-900/15 transition-all duration-300 hover:-translate-y-1 hover:bg-orange-700 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-orange-600 sm:bottom-8 sm:right-8 ${
+          showScrollTop
+            ? "translate-y-0 opacity-100"
+            : "pointer-events-none translate-y-4 opacity-0"
+        }`}
+      >
+        <ArrowUp size={21} />
+      </button>
 
       {/* CART DRAWER */}
       {isCartOpen && (
@@ -422,10 +416,6 @@ function App() {
       )}
     </main>
   );
-}
-
-function HeartIcon() {
-  return <Sparkles size={21} />;
 }
 
 export default App;

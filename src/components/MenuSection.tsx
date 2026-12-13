@@ -1,6 +1,6 @@
 
 import { useState } from "react";
-import { Search, X } from "lucide-react";
+import { Search, X, UtensilsCrossed } from "lucide-react";
 import { categories, menuItems, type FoodItem } from "../data/menuData";
 import FoodCard from "./FoodCard";
 
@@ -24,32 +24,40 @@ function MenuSection({ onAdd }: MenuSectionProps) {
   });
 
   return (
-    <section id="menu" className="bg-white px-5 py-20 lg:px-8">
+    <section
+      id="menu"
+      className="scroll-mt-24 bg-[#fffdfb] px-5 py-20 sm:px-6 md:py-24 lg:px-8"
+    >
       <div className="mx-auto max-w-7xl">
+        {/* Section heading */}
         <div className="text-center">
-          <p className="font-bold uppercase tracking-[0.2em] text-orange-600">
-            Our menu
+          <p className="text-xs font-bold uppercase tracking-[0.2em] text-orange-700">
+            Explore our menu
           </p>
 
-          <h2 className="heading-font mt-3 text-4xl font-bold text-gray-900 md:text-5xl">
+          <h2 className="heading-font mt-4 text-3xl font-bold leading-tight tracking-tight text-gray-950 sm:text-4xl md:text-5xl">
             Deliciousness in every bite
           </h2>
 
-          <p className="mx-auto mt-4 max-w-xl leading-7 text-gray-500">
-            Explore a variety of delicious meals and find your next favourite.
+          <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-gray-600 sm:text-base">
+            Explore a variety of meals and find something you'll love.
           </p>
         </div>
 
-        {/* Search bar */}
-        <div className="mx-auto mt-10 max-w-xl">
-          <div className="flex items-center gap-3 rounded-full border border-orange-100 bg-orange-50 px-5 py-4 transition focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-100">
-            <Search size={20} className="shrink-0 text-orange-500" />
+        {/* Search */}
+        <div className="mx-auto mt-10 max-w-lg">
+          <div className="flex items-center gap-3 rounded-xl border border-gray-200 bg-white px-4 py-3.5 shadow-sm transition-all duration-200 focus-within:border-orange-400 focus-within:ring-4 focus-within:ring-orange-100">
+            <Search
+              size={19}
+              strokeWidth={1.8}
+              className="shrink-0 text-orange-600"
+            />
 
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search for your favourite meal..."
+              placeholder="Search meals..."
               aria-label="Search meals"
               className="w-full bg-transparent text-sm text-gray-800 outline-none placeholder:text-gray-400"
             />
@@ -59,54 +67,83 @@ function MenuSection({ onAdd }: MenuSectionProps) {
                 type="button"
                 onClick={() => setSearchQuery("")}
                 aria-label="Clear search"
-                className="text-gray-400 transition hover:text-orange-600"
+                className="rounded-full p-1 text-gray-400 transition hover:bg-orange-50 hover:text-orange-600"
               >
-                <X size={18} />
+                <X size={17} />
               </button>
             )}
           </div>
         </div>
 
         {/* Category filters */}
-        <div className="mt-8 flex flex-wrap justify-center gap-3">
-          {categories.map((category) => (
-            <button
-              key={category}
-              type="button"
-              onClick={() => setActiveCategory(category)}
-              className={`rounded-full px-6 py-3 text-sm font-semibold transition ${
-                activeCategory === category
-                  ? "bg-orange-500 text-white shadow-lg shadow-orange-100"
-                  : "bg-orange-50 text-gray-600 hover:bg-orange-100"
-              }`}
-            >
-              {category}
-            </button>
-          ))}
+        <div className="mt-8">
+          <div
+            className="flex gap-2.5 overflow-x-auto pb-3 sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0"
+            aria-label="Filter meals by category"
+          >
+            {categories.map((category) => {
+              const isActive = activeCategory === category;
+
+              return (
+                <button
+                  key={category}
+                  type="button"
+                  onClick={() => setActiveCategory(category)}
+                  aria-pressed={isActive}
+                  className={`shrink-0 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
+                    isActive
+                      ? "border-orange-600 bg-orange-600 text-white shadow-sm"
+                      : "border-gray-200 bg-white text-gray-600 hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+                  }`}
+                >
+                  {category}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Results information */}
+        <div className="mt-8 flex items-center justify-between border-b border-gray-100 pb-4">
+          <p className="text-sm font-medium text-gray-700">
+            {activeCategory === "All" ? "All meals" : activeCategory}
+          </p>
+
+          <p className="text-xs text-gray-500">
+            {filteredItems.length}{" "}
+            {filteredItems.length === 1 ? "meal" : "meals"} found
+          </p>
         </div>
 
         {/* Food items */}
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {filteredItems.map((item) => (
-            <FoodCard
-              key={item.id}
-              item={item}
-              onAdd={onAdd}
-            />
-          ))}
-        </div>
+        {filteredItems.length > 0 ? (
+          <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {filteredItems.map((item) => (
+              <FoodCard
+                key={item.id}
+                item={item}
+                onAdd={onAdd}
+              />
+            ))}
+          </div>
+        ) : (
+          /* Empty state */
+          <div className="flex flex-col items-center py-20 text-center">
+            <div className="flex h-16 w-16 items-center justify-center rounded-full bg-orange-50">
+              <UtensilsCrossed
+                size={27}
+                strokeWidth={1.5}
+                className="text-orange-500"
+              />
+            </div>
 
-        {/* Empty search state */}
-        {filteredItems.length === 0 && (
-          <div className="py-16 text-center">
-            <Search size={35} className="mx-auto text-orange-300" />
-
-            <h3 className="mt-4 text-lg font-bold text-gray-800">
+            <h3 className="mt-5 text-lg font-bold text-gray-900">
               No meals found
             </h3>
 
-            <p className="mt-2 text-sm text-gray-500">
-              Try another search or select a different category.
+            <p className="mt-2 max-w-sm text-sm leading-6 text-gray-500">
+              We couldn't find anything matching your search. Try another
+              meal name or explore a different category.
             </p>
 
             <button
@@ -115,7 +152,7 @@ function MenuSection({ onAdd }: MenuSectionProps) {
                 setSearchQuery("");
                 setActiveCategory("All");
               }}
-              className="mt-5 font-semibold text-orange-600 hover:text-orange-700"
+              className="mt-6 rounded-full bg-orange-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-orange-700"
             >
               Clear filters
             </button>

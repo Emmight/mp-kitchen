@@ -20,7 +20,7 @@ interface CartDrawerProps {
   onRemove: (id: number) => void;
 }
 
-const WHATSAPP_NUMBER = "";
+const WHATSAPP_NUMBER = "2349035275492";
 
 function CartDrawer({
   items,
@@ -94,7 +94,7 @@ function CartDrawer({
     }
 
     const message = [
-      "Hello MP Kitchen! I'd like to place an order.",
+      "Hello MP Meal! I'd like to place an order.",
       "",
       "*CUSTOMER DETAILS*",
       `Name: ${customerName}`,
@@ -445,7 +445,7 @@ function CartDrawer({
             )}
 
             <p className="mt-3 text-center text-xs text-gray-400">
-              Your order details will be sent to MP Kitchen for confirmation.
+              Your order details will be sent to MP Meal for confirmation.
             </p>
           </div>
         )}
