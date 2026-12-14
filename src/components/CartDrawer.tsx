@@ -20,7 +20,7 @@ interface CartDrawerProps {
   onRemove: (id: number) => void;
 }
 
-const WHATSAPP_NUMBER = "2349035275492";
+const WHATSAPP_NUMBER = "2348168607852";
 
 function CartDrawer({
   items,
